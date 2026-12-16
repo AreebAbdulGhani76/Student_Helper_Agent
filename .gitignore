@@ -1,0 +1,36 @@
+# ===== Secrets (kabhi commit nahi) =====
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+credentials*.json
+*secret*
+
+# ===== Python / backend =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Next.js / frontend =====
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+npm-debug.log*
+
+# ===== Editor / OS =====
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.log

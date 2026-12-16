@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sse-starlette
+python-dotenv
+langchain
+langchain[google-genai]
+langgraph
+pytest
+httpx
