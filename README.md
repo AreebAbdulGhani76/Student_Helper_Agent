@@ -18,35 +18,38 @@ The Next.js frontend works standalone with a built-in **Mock API** (`NEXT_PUBLIC
 
 ```text
 Student_Helper_Agent/
-├── app/                         # Next.js App Router pages (/, /planner)
-├── components/
-│   ├── chat/                    # Sidebar, WelcomeScreen, ChatMessage, ChatInput, ChatInterface
-│   ├── planner/                 # PlannerForm, StudyPlanResult, PlannerSkeleton
-│   ├── tools/                   # Animated collapsible ToolCallCard
-│   └── ui/                      # Button, Skeleton, ThemeToggle
-├── hooks/
-│   └── useChat.ts               # Thread state, localStorage persistence, SSE consumer
-├── lib/
-│   └── api/
-│       ├── index.ts             # Public API switcher (mock vs real)
-│       ├── mock.ts              # Standalone mock agent & planner
-│       └── real.ts              # Real FastAPI SSE & fetch client
-├── types/                       # TypeScript interfaces (ChatEvent, StudyPlan, etc.)
-├── .env.local.example           # Frontend environment template
+├── frontend/                    # Next.js (App Router) frontend (deploy root for Vercel)
+│   ├── app/                     # Pages (/, /planner)
+│   ├── components/
+│   │   ├── chat/                # Sidebar, WelcomeScreen, ChatMessage, ChatInput, ChatInterface
+│   │   ├── planner/             # PlannerForm, StudyPlanResult, PlannerSkeleton
+│   │   ├── tools/               # Animated collapsible ToolCallCard
+│   │   └── ui/                  # Button, Skeleton, ThemeToggle
+│   ├── hooks/
+│   │   └── useChat.ts           # Thread state, localStorage persistence, SSE consumer
+│   ├── lib/
+│   │   └── api/
+│   │       ├── index.ts         # Public API switcher (mock vs real)
+│   │       ├── mock.ts          # Standalone mock agent & planner
+│   │       └── real.ts          # Real FastAPI SSE & fetch client
+│   ├── types/                   # TypeScript interfaces (ChatEvent, StudyPlan, etc.)
+│   └── package.json
 │
-└── backend/                     # FastAPI + LangChain v1 backend
-    ├── main.py                  # Core LangChain agent + InMemorySaver + middleware
-    ├── tools.py                 # course_schedule, define_term, study_hours tools
-    ├── guardrails.py            # @before_agent topic_guardrail middleware
-    ├── planner.py               # Structured-output StudyPlan agent
-    ├── server.py                # FastAPI app, CORS, rate limiting, routes
-    ├── streaming.py             # Converts agent.astream output into ChatEvent SSEs
-    ├── schemas.py               # Pydantic request/response models
-    ├── requirements.txt         # Python dependencies
-    ├── .env.example             # Backend environment template
-    ├── README.md                # Backend-specific docs & curl.exe examples
-    └── tests/
-        └── test_api.py          # Pytest + httpx API & streaming tests
+├── backend/                     # FastAPI + LangChain v1 backend
+│   ├── main.py                  # Core LangChain agent + InMemorySaver + middleware
+│   ├── tools.py                 # course_schedule, define_term, study_hours tools
+│   ├── guardrails.py            # @before_agent topic_guardrail middleware
+│   ├── planner.py               # Structured-output StudyPlan agent
+│   ├── server.py                # FastAPI app, CORS, rate limiting, routes
+│   ├── streaming.py             # Converts agent.astream output into ChatEvent SSEs
+│   ├── schemas.py               # Pydantic request/response models
+│   ├── requirements.txt         # Python dependencies
+│   ├── .env.example             # Backend environment template
+│   ├── README.md                # Backend-specific docs & curl.exe examples
+│   └── tests/
+│       └── test_api.py          # Pytest + httpx API & streaming tests
+│
+└── README.md
 ```
 
 ---
@@ -58,6 +61,8 @@ Student_Helper_Agent/
 Run the Next.js UI standalone without needing a Gemini API key:
 
 ```powershell
+cd frontend
+
 # Install Node dependencies
 npm install
 
@@ -97,12 +102,7 @@ Swagger API docs are available at [http://localhost:8000/docs](http://localhost:
 
 #### Terminal 2 — Start the Next.js Frontend (`http://localhost:3000`)
 
-```powershell
-# In the project root
-Copy-Item .env.local.example .env.local
-```
-
-Make sure `.env.local` has:
+In `frontend/.env.local` (or `frontend/.env`):
 
 ```env
 NEXT_PUBLIC_USE_MOCK=false
@@ -112,11 +112,22 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 Then run:
 
 ```powershell
+cd frontend
 npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to chat with the live LangChain agent.
+
+---
+
+## Deploying Frontend on Vercel
+
+1. Import the repository in Vercel.
+2. Set **Root Directory** to `frontend`.
+3. Add Environment Variables:
+   - `NEXT_PUBLIC_USE_MOCK=true` (for standalone demo without a backend), **or**
+   - `NEXT_PUBLIC_USE_MOCK=false` and `NEXT_PUBLIC_API_URL=https://your-backend-url` (when connected to your deployed FastAPI backend; also add your Vercel URL to `ALLOWED_ORIGINS` in the backend).
 
 ---
 
@@ -138,6 +149,7 @@ See [backend/README.md](backend/README.md) for `curl.exe` streaming test command
 ### Frontend Build & Type Check
 
 ```powershell
+cd frontend
 npx tsc --noEmit
 npm run build
 ```
