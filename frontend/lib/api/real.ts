@@ -22,7 +22,9 @@ import type { StudyPlan } from "@/types/planner";
  *   Response: application/json matching StudyPlan
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/+$/, "");
 
 export async function* streamChat(
   message: string,

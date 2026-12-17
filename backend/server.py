@@ -36,7 +36,9 @@ app = FastAPI(
 )
 
 raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
-allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+allowed_origins = [
+    origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
