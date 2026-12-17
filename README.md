@@ -1,79 +1,151 @@
-# Student Helper Agent — Frontend
+# Student Helper Agent
 
-Modern Next.js (App Router) frontend for the **Student Helper** LangChain AI agent. It ships with a realistic, streaming **Mock API** so the entire experience works standalone without a backend, and is architected for a one-line environment switch to a real backend later.
+Full-stack AI study assistant powered by **LangChain v1**, **Google Gemini**, **FastAPI**, and **Next.js (App Router)**.
 
-## Features
+It helps students with:
+- **Class schedules** (`course_schedule` tool for Python & LangChain timings)
+- **AI & programming concepts** (`define_term` tool)
+- **Study time estimation** (`study_hours` tool)
+- **Structured study plans** (`planner` agent returning a `StudyPlan`)
+- **Topic guardrails** (blocks off-topic questions with a friendly refusal)
+- **Per-thread conversation memory** (remembers context like the student's name within a chat)
 
-- **Streaming AI Chat (`/`)**:
-  - Collapsible sidebar (drawer on mobile) with `localStorage` chat history, rename, delete, and **New chat** (`crypto.randomUUID()` thread isolation).
-  - Animated, collapsible **Tool Call Cards** (`course_schedule`, `define_term`, `study_hours`) with running spinner, completion checkmark, arguments, and output.
-  - **Guardrail UI**: Off-topic questions display a distinct amber **Off-topic question** card.
-  - **Thread Memory**: Remembers your name within the same chat thread (e.g., `"Hi, I'm Ali!"` -> `"What's my name?"`).
-  - Stop generation, copy response, regenerate last answer, Markdown rendering, Enter-to-send / Shift+Enter newline, and character counter.
-- **Study Planner (`/planner`)**:
-  - Topic + hours-per-topic form with quick presets.
-  - Skeleton loader, animated total-hours counter, interactive topic timeline with progress bar, and highlighted study tip quote.
-- **Dark Mode First**: Near-black navy aesthetic with indigo-to-violet accents and a light/dark theme toggle.
+The Next.js frontend works standalone with a built-in **Mock API** (`NEXT_PUBLIC_USE_MOCK=true`) or connects directly to the **FastAPI + LangChain backend** (`NEXT_PUBLIC_USE_MOCK=false`) over Server-Sent Events (SSE).
 
-## Getting Started (Windows PowerShell)
-
-```powershell
-# 1. Install dependencies
-npm install
-
-# 2. Start the development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-To run a production build check:
-
-```powershell
-npm run build
-```
-
-## Switching from Mock API to a Real Backend
-
-All UI components import `streamChat` and `createStudyPlan` from [`lib/api/index.ts`](lib/api/index.ts).
-
-1. Copy `.env.local.example` to `.env.local`:
-   ```powershell
-   Copy-Item .env.local.example .env.local
-   ```
-2. Update `.env.local`:
-   ```env
-   NEXT_PUBLIC_USE_MOCK=false
-   NEXT_PUBLIC_API_URL=http://localhost:8000
-   ```
-3. Implement your FastAPI / LangChain backend endpoints matching [`lib/api/real.ts`](lib/api/real.ts):
-   - `POST /api/chat` — accepts `{ message, thread_id }` and streams `text/event-stream` (SSE) JSON lines for `ChatEvent` (`tool_start`, `tool_end`, `token`, `blocked`, `error`, `done`).
-   - `POST /api/plan` — accepts `{ request }` and returns a `StudyPlan` JSON object (`{ topics, hours_per_topic, total_hours, tip }`).
+---
 
 ## Project Structure
 
 ```text
-app/
-  globals.css
-  layout.tsx
-  page.tsx                 # Chat page (/)
-  planner/page.tsx         # Study Planner page (/planner)
-components/
-  chat/                    # Sidebar, WelcomeScreen, ChatMessage, ChatInput, ChatInterface
-  planner/                 # PlannerForm, StudyPlanResult, PlannerSkeleton
-  tools/                   # ToolCallCard
-  ui/                      # Button, Skeleton
-  theme-provider.tsx
-  theme-toggle.tsx
-hooks/
-  useChat.ts               # Thread state, localStorage persistence, SSE stream consumer
-lib/
-  api/
-    index.ts               # Public API switcher (mock vs real)
-    mock.ts                # Realistic mock agent + study planner
-    real.ts                # Real backend SSE & fetch client placeholder
-  utils.ts
-types/
-  chat.ts
-  planner.ts
+Student_Helper_Agent/
+├── app/                         # Next.js App Router pages (/, /planner)
+├── components/
+│   ├── chat/                    # Sidebar, WelcomeScreen, ChatMessage, ChatInput, ChatInterface
+│   ├── planner/                 # PlannerForm, StudyPlanResult, PlannerSkeleton
+│   ├── tools/                   # Animated collapsible ToolCallCard
+│   └── ui/                      # Button, Skeleton, ThemeToggle
+├── hooks/
+│   └── useChat.ts               # Thread state, localStorage persistence, SSE consumer
+├── lib/
+│   └── api/
+│       ├── index.ts             # Public API switcher (mock vs real)
+│       ├── mock.ts              # Standalone mock agent & planner
+│       └── real.ts              # Real FastAPI SSE & fetch client
+├── types/                       # TypeScript interfaces (ChatEvent, StudyPlan, etc.)
+├── .env.local.example           # Frontend environment template
+│
+└── backend/                     # FastAPI + LangChain v1 backend
+    ├── main.py                  # Core LangChain agent + InMemorySaver + middleware
+    ├── tools.py                 # course_schedule, define_term, study_hours tools
+    ├── guardrails.py            # @before_agent topic_guardrail middleware
+    ├── planner.py               # Structured-output StudyPlan agent
+    ├── server.py                # FastAPI app, CORS, rate limiting, routes
+    ├── streaming.py             # Converts agent.astream output into ChatEvent SSEs
+    ├── schemas.py               # Pydantic request/response models
+    ├── requirements.txt         # Python dependencies
+    ├── .env.example             # Backend environment template
+    ├── README.md                # Backend-specific docs & curl.exe examples
+    └── tests/
+        └── test_api.py          # Pytest + httpx API & streaming tests
+```
+
+---
+
+## Quick Start (Windows PowerShell)
+
+### Option 1: Frontend Only (Mock Mode)
+
+Run the Next.js UI standalone without needing a Gemini API key:
+
+```powershell
+# Install Node dependencies
+npm install
+
+# Start the Next.js dev server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+### Option 2: Full-Stack (Next.js Frontend + FastAPI LangChain Backend)
+
+Open **two PowerShell terminals**:
+
+#### Terminal 1 — Start the FastAPI Backend (`http://localhost:8000`)
+
+```powershell
+cd backend
+
+# Create and activate virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Configure your Gemini API key (if backend/.env doesn't exist yet)
+Copy-Item .env.example .env
+# Edit backend/.env and set GEMINI_API_KEY=...
+
+# Run FastAPI with hot reload
+uvicorn server:app --reload --port 8000
+```
+
+Swagger API docs are available at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+#### Terminal 2 — Start the Next.js Frontend (`http://localhost:3000`)
+
+```powershell
+# In the project root
+Copy-Item .env.local.example .env.local
+```
+
+Make sure `.env.local` has:
+
+```env
+NEXT_PUBLIC_USE_MOCK=false
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+Then run:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to chat with the live LangChain agent.
+
+---
+
+## Backend API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health check (`{"status": "ok"}`) |
+| `POST` | `/api/chat` | Streams `ChatEvent` JSON objects via SSE (`token`, `tool_start`, `tool_end`, `blocked`, `error`, `done`) |
+| `POST` | `/api/plan` | Generates a structured `StudyPlan` (`topics`, `hours_per_topic`, `total_hours`, `tip`) |
+| `DELETE` | `/api/chat/{thread_id}` | Clears in-memory conversation state for a thread |
+
+See [backend/README.md](backend/README.md) for `curl.exe` streaming test commands.
+
+---
+
+## Verification & Testing
+
+### Frontend Build & Type Check
+
+```powershell
+npx tsc --noEmit
+npm run build
+```
+
+### Backend Automated Tests (No API Key Required)
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+pytest -v
 ```
