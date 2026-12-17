@@ -15,7 +15,7 @@ class StudyPlan(BaseModel):
 
 
 planner = create_agent(
-    model="google_genai:gemini-3.5-flash",
+    model="google_genai:gemini-3.5-flash-lite",
     tools=[study_hours],
     system_prompt="You create short study plans.",
     response_format=StudyPlan,   # jawab hamesha StudyPlan object hoga

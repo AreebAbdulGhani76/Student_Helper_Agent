@@ -75,7 +75,13 @@ rate_limiter = InMemoryRateLimiter(max_requests=20, window_seconds=60)
 
 
 async def enforce_rate_limit(request: Request) -> None:
-    client_ip = request.client.host if request.client else "unknown"
+    # On Vercel (behind a proxy) the real user IP is in x-forwarded-for;
+    # request.client.host would be the proxy, so every user would share one limit.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        client_ip = forwarded.split(",")[0].strip()
+    else:
+        client_ip = request.client.host if request.client else "unknown"
     rate_limiter.check(client_ip)
 
 

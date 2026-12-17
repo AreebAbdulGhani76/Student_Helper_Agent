@@ -10,7 +10,8 @@ from tools import course_schedule, define_term, study_hours
 
 load_dotenv()  # .env file se OPENAI_API_KEY load karta hai
 
-MODEL = "google_genai:gemini-3.5-flash"  # provider badalna ho to sirf ye string badlein
+# flash-lite: 3.5-flash par ek jawab 60+ second leta tha, flash-lite par 2-6 second
+MODEL = "google_genai:gemini-3.5-flash-lite"  # provider badalna ho to sirf ye string badlein
 
 SYSTEM_PROMPT = """You are a friendly Agentic AI teacher.
 Use the tools for timings, definitions and study hours.

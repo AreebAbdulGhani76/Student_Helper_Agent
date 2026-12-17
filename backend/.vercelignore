@@ -1,0 +1,9 @@
+# Never upload secrets or local-only files to Vercel
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+.pytest_cache
+tests

@@ -100,7 +100,7 @@ export function ChatInterface() {
               Student Helper Chat
             </span>
             <span className="hidden sm:inline-flex items-center rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-400">
-              Mock Agent
+              {process.env.NEXT_PUBLIC_USE_MOCK === "false" ? "Live Agent" : "Mock Agent"}
             </span>
           </div>
 

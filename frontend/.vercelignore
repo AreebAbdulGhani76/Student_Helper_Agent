@@ -1,0 +1,7 @@
+# Never upload secrets or build output to Vercel (Vercel builds it fresh)
+.env
+.env.*
+!.env.example
+node_modules
+.next
+tsconfig.tsbuildinfo
